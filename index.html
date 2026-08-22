@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Brume Co</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background: #f8f7f5;
+      color: #2c2c2c;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 60px;
+    }
+
+    /* ── Top bar ── */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f8f7f5;
+      border-bottom: 1px solid #e8e6e1;
+      text-align: center;
+      padding: 18px 16px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #2c2c2c;
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: #f8f7f5;
+      border-top: 1px solid #e8e6e1;
+      display: flex;
+      height: 52px;
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #b0ada6;
+      cursor: pointer;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-tab:hover {
+      color: #666;
+    }
+
+    .nav-tab.active {
+      color: #2c2c2c;
+      font-weight: 500;
+    }
+
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: #2c2c2c;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #eceae5;
+    }
+
+    /* ── Image carousel ── */
+    .carousel {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-track img {
+      flex: 0 0 100%;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      scroll-snap-align: start;
+      background: #f0efec;
+      display: block;
+    }
+
+    /* ── Dots ── */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 0 2px;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #d5d3ce;
+      transition: background 0.2s;
+    }
+
+    .dot.active {
+      background: #888;
+    }
+
+    .card .name {
+      text-align: center;
+      padding: 8px 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: #4a4a4a;
+    }
+
+    /* ── Tablet ── */
+    @media (min-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding: 24px;
+        max-width: 720px;
+      }
+
+      .top-bar {
+        padding: 22px 16px;
+      }
+
+      .top-bar h1 {
+        font-size: 1.35rem;
+      }
+
+      .card .name {
+        font-size: 0.9rem;
+        padding: 12px 10px 14px;
+      }
+    }
+
+    /* ── Desktop ── */
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        padding: 32px;
+        max-width: 960px;
+      }
+
+      .top-bar h1 {
+        font-size: 1.4rem;
+        letter-spacing: 0.22em;
+      }
+    }
+
+    /* ── Large screens ── */
+    @media (min-width: 1200px) {
+      .grid {
+        max-width: 1080px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <h1>The Brume Co</h1>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-tab active" data-category="charm">Charms</button>
+    <button class="nav-tab" data-category="pendant">Pendants</button>
+  </nav>
+
+  <script src="charms.js"></script>
+
+  <script>
+    const grid = document.getElementById("grid");
+    const tabs = document.querySelectorAll(".nav-tab");
+    let activeCategory = "charm";
+
+    function renderGrid(category) {
+      grid.innerHTML = "";
+
+      const filtered = (charms || []).filter((c) => c.category === category);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 16px;color:#bbb;font-size:0.95rem;letter-spacing:0.04em;">No ' + (category === "charm" ? "charms" : "pendants") + ' yet</div>';
+        return;
+      }
+
+      filtered.forEach(({ name, images }) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const carousel = document.createElement("div");
+        carousel.className = "carousel";
+
+        const track = document.createElement("div");
+        track.className = "carousel-track";
+
+        images.forEach((src) => {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = name;
+          img.loading = "lazy";
+          track.appendChild(img);
+        });
+
+        carousel.appendChild(track);
+
+        if (images.length > 1) {
+          const dots = document.createElement("div");
+          dots.className = "dots";
+
+          const dotEls = images.map((_, i) => {
+            const dot = document.createElement("div");
+            dot.className = "dot" + (i === 0 ? " active" : "");
+            dots.appendChild(dot);
+            return dot;
+          });
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const idx = [...track.children].indexOf(entry.target);
+                  dotEls.forEach((d, i) => d.classList.toggle("active", i === idx));
+                }
+              });
+            },
+            { root: track, threshold: 0.6 }
+          );
+
+          [...track.children].forEach((img) => observer.observe(img));
+          carousel.appendChild(dots);
+        }
+
+        const label = document.createElement("div");
+        label.className = "name";
+        label.textContent = name;
+
+        card.appendChild(carousel);
+        card.appendChild(label);
+        grid.appendChild(card);
+      });
+    }
+
+    // Tab switching
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeCategory = tab.dataset.category;
+        renderGrid(activeCategory);
+        window.scrollTo(0, 0);
+      });
+    });
+
+    // Initial render
+    renderGrid(activeCategory);
+  </script>
+
+</body>
+</html>

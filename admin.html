@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Charm — The Brume Co</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background: #f8f7f5;
+      color: #2c2c2c;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f8f7f5;
+      border-bottom: 1px solid #e8e6e1;
+      text-align: center;
+      padding: 18px 16px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* ── Form ── */
+    .form-section {
+      background: #fff;
+      border: 1px solid #eceae5;
+      border-radius: 8px;
+      padding: 24px 20px;
+      margin-bottom: 24px;
+    }
+
+    .form-section h2 {
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e0ded8;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fafaf8;
+      color: #2c2c2c;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"]:focus {
+      border-color: #b0ada6;
+    }
+
+    .image-slots {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .image-slot {
+      flex: 1;
+      position: relative;
+    }
+
+    .image-slot input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .image-slot .preview {
+      aspect-ratio: 1 / 1;
+      border: 2px dashed #d5d3ce;
+      border-radius: 6px;
+      background: #fafaf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .image-slot:hover .preview {
+      border-color: #aaa;
+    }
+
+    .image-slot .preview.has-image {
+      border-style: solid;
+      border-color: #eceae5;
+    }
+
+    .image-slot .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-slot .preview .placeholder {
+      color: #bbb;
+      font-size: 1.5rem;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .image-slot .slot-label {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #aaa;
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add {
+      background: #2c2c2c;
+      color: #f8f7f5;
+    }
+
+    .btn-add:hover { background: #444; }
+    .btn-add:disabled { background: #ccc; cursor: not-allowed; }
+
+    /* ── Export bar ── */
+    .export-bar {
+      margin-bottom: 24px;
+    }
+
+    .btn-export {
+      background: #fff;
+      color: #2c2c2c;
+      border: 1px solid #2c2c2c;
+    }
+
+    .btn-export:hover { background: #f0efec; }
+    .btn-export:disabled { border-color: #ccc; color: #ccc; cursor: not-allowed; }
+
+    .export-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 8px;
+      letter-spacing: 0.03em;
+      line-height: 1.5;
+    }
+
+    /* ── Charm list ── */
+    .existing h2 {
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    .charm-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid #eceae5;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .charm-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #f0efec;
+    }
+
+    .charm-item .charm-name {
+      flex: 1;
+      font-size: 0.9rem;
+      color: #4a4a4a;
+      letter-spacing: 0.04em;
+    }
+
+    .charm-item .charm-count {
+      font-size: 0.75rem;
+      color: #aaa;
+    }
+
+    .charm-item .btn-delete {
+      background: none;
+      border: none;
+      color: #c0a0a0;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .charm-item .btn-delete:hover { color: #a05050; }
+
+    .empty-state {
+      text-align: center;
+      color: #bbb;
+      font-size: 0.85rem;
+      padding: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2c2c2c;
+      color: #f8f7f5;
+      padding: 10px 24px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <h1>The Brume Co</h1>
+  </header>
+
+  <div class="container">
+
+    <div class="form-section">
+      <h2>Add a Charm</h2>
+
+      <label for="charm-name">Charm Name</label>
+      <input type="text" id="charm-name" placeholder="e.g. Moonstone">
+
+      <label>Images</label>
+      <div class="image-slots">
+        <div class="image-slot">
+          <input type="file" accept="image/*" data-slot="0">
+          <div class="preview"><span class="placeholder">+</span></div>
+          <div class="slot-label">Image 1</div>
+        </div>
+        <div class="image-slot">
+          <input type="file" accept="image/*" data-slot="1">
+          <div class="preview"><span class="placeholder">+</span></div>
+          <div class="slot-label">Image 2</div>
+        </div>
+      </div>
+
+      <button class="btn btn-add" id="btn-add" disabled>Add Charm</button>
+    </div>
+
+    <div class="export-bar">
+      <button class="btn btn-export" id="btn-export" disabled>Export charms.js</button>
+      <div class="export-hint">
+        Download the updated charms.js, replace the one in your project,<br>
+        then redeploy to Netlify / GitHub Pages.
+      </div>
+    </div>
+
+    <div class="existing">
+      <h2>Charms</h2>
+      <div id="charm-list"></div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── State ──
+    let charmsList = [];
+    let imageFiles = [null, null]; // { name, dataUrl }
+
+    // ── DOM ──
+    const nameInput = document.getElementById("charm-name");
+    const btnAdd = document.getElementById("btn-add");
+    const btnExport = document.getElementById("btn-export");
+    const charmListEl = document.getElementById("charm-list");
+    const toastEl = document.getElementById("toast");
+    const fileInputs = document.querySelectorAll('input[type="file"]');
+
+    // ── Validate ──
+    function validate() {
+      const hasName = nameInput.value.trim().length > 0;
+      const hasImage = imageFiles.some((f) => f !== null);
+      btnAdd.disabled = !(hasName && hasImage);
+    }
+
+    // ── File → preview ──
+    fileInputs.forEach((input) => {
+      input.addEventListener("change", (e) => {
+        const slot = parseInt(input.dataset.slot);
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          imageFiles[slot] = { name: file.name, dataUrl: ev.target.result };
+
+          const preview = input.closest(".image-slot").querySelector(".preview");
+          preview.classList.add("has-image");
+          preview.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
+          validate();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    nameInput.addEventListener("input", validate);
+
+    // ── Add ──
+    btnAdd.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      const files = imageFiles.filter((f) => f !== null);
+      if (!name || files.length === 0) return;
+
+      // Generate clean filenames: charm-name-1.jpg, charm-name-2.jpg
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const images = files.map((f, i) => {
+        const ext = f.name.split(".").pop().toLowerCase() || "jpg";
+        return { path: `images/${slug}-${i + 1}.${ext}`, dataUrl: f.dataUrl };
+      });
+
+      charmsList.push({ name, images });
+
+      // Reset
+      nameInput.value = "";
+      imageFiles = [null, null];
+      fileInputs.forEach((input) => {
+        input.value = "";
+        const preview = input.closest(".image-slot").querySelector(".preview");
+        preview.classList.remove("has-image");
+        preview.innerHTML = '<span class="placeholder">+</span>';
+      });
+      btnAdd.disabled = true;
+
+      showToast("Charm added");
+      renderList();
+    });
+
+    // ── Export charms.js ──
+    btnExport.addEventListener("click", () => {
+      // Build the JS file content
+      const entries = charmsList
+        .map((c) => {
+          const paths = c.images.map((img) => `"${img.path}"`).join(", ");
+          return `  { name: "${c.name}", images: [${paths}] },`;
+        })
+        .join("\n");
+
+      const content = `// ═══════════════════════════════════════════════════
+//  ✦  THE BRUME CO — CHARM DATA
+//  Generated by admin tool
+// ═══════════════════════════════════════════════════
+
+const charms = [
+${entries}
+];
+`;
+
+      // Download charms.js
+      downloadFile("charms.js", content, "text/javascript");
+
+      // Also download all images as individual files
+      charmsList.forEach((c) => {
+        c.images.forEach((img) => {
+          // Convert data URL to blob and download
+          const byteString = atob(img.dataUrl.split(",")[1]);
+          const mimeType = img.dataUrl.split(";")[0].split(":")[1];
+          const bytes = new Uint8Array(byteString.length);
+          for (let i = 0; i < byteString.length; i++) bytes[i] = byteString.charCodeAt(i);
+          const blob = new Blob([bytes], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          // Download with just the filename (user puts in images/ folder)
+          a.download = img.path.split("/").pop();
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+
+      showToast("Exported — check your downloads");
+    });
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ── Render list ──
+    function renderList() {
+      btnExport.disabled = charmsList.length === 0;
+
+      if (charmsList.length === 0) {
+        charmListEl.innerHTML = '<div class="empty-state">No charms yet</div>';
+        return;
+      }
+
+      charmListEl.innerHTML = charmsList
+        .map(
+          (c, i) => `
+        <div class="charm-item">
+          <img src="${c.images[0].dataUrl}" alt="${c.name}">
+          <span class="charm-name">${c.name}</span>
+          <span class="charm-count">${c.images.length} img</span>
+          <button class="btn-delete" onclick="deleteCharm(${i})">✕</button>
+        </div>`
+        )
+        .join("");
+    }
+
+    window.deleteCharm = function (i) {
+      charmsList.splice(i, 1);
+      renderList();
+    };
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    renderList();
+  </script>
+
+</body>
+</html>
